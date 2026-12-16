@@ -1,0 +1,91 @@
+{
+  "generatedBy": "build.py",
+  "applied": false,
+  "target": "https://legal.anlivio.com",
+  "redirects": [
+    {
+      "app": "atlume",
+      "doc": "privacy",
+      "from": "https://atlume.anlivio.com/privacy",
+      "to": "https://legal.anlivio.com/atlume/privacy/",
+      "status": 301
+    },
+    {
+      "app": "atlume",
+      "doc": "terms",
+      "from": "https://atlume.anlivio.com/terms",
+      "to": "https://legal.anlivio.com/atlume/terms/",
+      "status": 301
+    },
+    {
+      "app": "backtalk",
+      "doc": "privacy",
+      "from": "https://backtalk.anlivio.com/privacy",
+      "to": "https://legal.anlivio.com/backtalk/privacy/",
+      "status": 301
+    },
+    {
+      "app": "backtalk",
+      "doc": "terms",
+      "from": "https://backtalk.anlivio.com/terms",
+      "to": "https://legal.anlivio.com/backtalk/terms/",
+      "status": 301
+    },
+    {
+      "app": "greekverse",
+      "doc": "privacy",
+      "from": "https://greekverse.anlivio.com/privacy",
+      "to": "https://legal.anlivio.com/greekverse/privacy/",
+      "status": 301
+    },
+    {
+      "app": "greekverse",
+      "doc": "terms",
+      "from": "https://greekverse.anlivio.com/terms",
+      "to": "https://legal.anlivio.com/greekverse/terms/",
+      "status": 301
+    },
+    {
+      "app": "iaso",
+      "doc": "privacy",
+      "from": "https://iaso.anlivio.com/privacy",
+      "to": "https://legal.anlivio.com/iaso/privacy/",
+      "status": 301
+    },
+    {
+      "app": "iaso",
+      "doc": "terms",
+      "from": "https://iaso.anlivio.com/terms",
+      "to": "https://legal.anlivio.com/iaso/terms/",
+      "status": 301
+    },
+    {
+      "app": "oops",
+      "doc": "privacy",
+      "from": "https://oops.anlivio.com/privacy",
+      "to": "https://legal.anlivio.com/oops/privacy/",
+      "status": 301
+    },
+    {
+      "app": "oops",
+      "doc": "terms",
+      "from": "https://oops.anlivio.com/terms",
+      "to": "https://legal.anlivio.com/oops/terms/",
+      "status": 301
+    },
+    {
+      "app": "rondo",
+      "doc": "privacy",
+      "from": "https://rondo.anlivio.com/privacy",
+      "to": "https://legal.anlivio.com/rondo/privacy/",
+      "status": 301
+    },
+    {
+      "app": "rondo",
+      "doc": "terms",
+      "from": "https://rondo.anlivio.com/terms",
+      "to": "https://legal.anlivio.com/rondo/terms/",
+      "status": 301
+    }
+  ]
+}

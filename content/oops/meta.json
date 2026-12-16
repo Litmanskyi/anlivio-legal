@@ -1,0 +1,44 @@
+{
+  "app": "oops",
+  "name": "Oops",
+  "developer": "Anton Litmanskyi",
+  "contact": "anliviocorp@gmail.com",
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "8 August 2026",
+    "summaries": [
+      {
+        "label": "No accounts",
+        "text": "Oops does not require sign-in and does not create user profiles."
+      },
+      {
+        "label": "No tracking",
+        "text": "The app has no analytics, advertising SDKs, crash reporting SDKs, or app servers."
+      },
+      {
+        "label": "Local storage",
+        "text": "The categories you track and everything you log stay under your control."
+      }
+    ],
+    "lede": "<p>This Privacy Policy explains how Anton Litmanskyi (&quot;we&quot;, &quot;us&quot;) handles information in connection with Oops, the iOS app and this website. Please read it together with our <a href=\"../terms/\">Terms of Use</a>.</p>"
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "updated": "8 August 2026",
+    "summaries": [
+      {
+        "label": "Personal license",
+        "text": "You may use Oops for personal, non-commercial habit tracking."
+      },
+      {
+        "label": "No purchases",
+        "text": "Oops has no accounts, subscriptions, or in-app purchases."
+      },
+      {
+        "label": "Local data",
+        "text": "We do not keep copies of your limits, entries, or settings."
+      }
+    ],
+    "lede": "<p>These Terms form a binding agreement between you and Anton Litmanskyi (&quot;we&quot;, &quot;us&quot;) governing your access to and use of Oops, the iOS app and this website. By using Oops, you agree to these Terms and our <a href=\"../privacy/\">Privacy Policy</a>.</p>"
+  }
+}

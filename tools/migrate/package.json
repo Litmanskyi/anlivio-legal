@@ -1,0 +1,13 @@
+{
+  "name": "anlivio-legal-migrate",
+  "private": true,
+  "version": "1.0.0",
+  "description": "One-time migration tool: renders each app's existing legal TSX pages to HTML. Not needed to build or deploy the site.",
+  "type": "module",
+  "dependencies": {
+    "esbuild": "^0.25.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.2"
+  }
+}

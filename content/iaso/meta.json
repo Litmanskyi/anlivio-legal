@@ -1,0 +1,14 @@
+{
+  "app": "iaso",
+  "name": "Iaso",
+  "developer": "Anton Litmanskyi",
+  "contact": "anliviocorp@gmail.com",
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "18 June 2026"
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "updated": "18 June 2026"
+  }
+}

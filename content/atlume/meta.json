@@ -1,0 +1,44 @@
+{
+  "app": "atlume",
+  "name": "Atlume",
+  "developer": "Anton Litmanskyi",
+  "contact": "anliviocorp@gmail.com",
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "29 October 2026",
+    "summaries": [
+      {
+        "label": "Photos stay on your iPhone",
+        "text": "Your map is built on your device. Photos, locations and travel history never reach us."
+      },
+      {
+        "label": "No account, no servers of ours",
+        "text": "Nothing to sign up for and no backend of ours. Premium’s optional iCloud Sync uses your own private iCloud."
+      },
+      {
+        "label": "Anonymous statistics, your choice",
+        "text": "Usage counts with an anonymous install ID, never your places, photos or map. Off in Settings any time; asked first in Europe."
+      }
+    ],
+    "lede": "<p>How Anton Litmanskyi (“we”, “us”) handles information in connection with Atlume, the iOS app, and this website. Read it together with our <a href=\"../terms/\">Terms of Use</a>.</p>"
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "updated": "8 October 2026",
+    "summaries": [
+      {
+        "label": "Free to use",
+        "text": "Your full map is free, with no ads. Nothing free today will ever be put behind a paywall."
+      },
+      {
+        "label": "A best effort",
+        "text": "Places come from photo metadata and bundled map data, which can be wrong. You can correct them."
+      },
+      {
+        "label": "Your data stays yours",
+        "text": "Everything lives on your device. We hold no copy, so keep your own backups."
+      }
+    ],
+    "lede": "<p>These Terms of Use (“Terms”) are an agreement between you and Anton Litmanskyi (“we”, “us”) governing your use of Atlume, the iOS app, and this website. By using Atlume you agree to these Terms and our <a href=\"../privacy/\">Privacy Policy</a>.</p>"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "app": "backtalk",
+  "name": "Backtalk",
+  "developer": "Anton Litmanskyi",
+  "contact": "anliviocorp@gmail.com",
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "21 October 2026",
+    "summaries": [
+      {
+        "label": "No accounts",
+        "text": "Backtalk has no sign-in and no profiles. Nothing it sends can be tied to you."
+      },
+      {
+        "label": "Recordings stay put",
+        "text": "Both voices in a round are stored on your device and are never uploaded."
+      },
+      {
+        "label": "Ads only if you ask",
+        "text": "No tracking. An ad plays only when a free player taps to watch one for a bonus round."
+      }
+    ],
+    "lede": "<p>This Privacy Policy explains how Anton Litmanskyi (&quot;we&quot;, &quot;us&quot;) handles information in connection with Backtalk, the iOS app and this website. Please read it together with our <a href=\"../terms/\">Terms of Use</a>.</p>"
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "updated": "29 August 2026",
+    "summaries": [
+      {
+        "label": "Personal license",
+        "text": "You may use Backtalk for personal, non-commercial play."
+      },
+      {
+        "label": "Ask before you record",
+        "text": "Everyone whose voice is recorded or shared must be happy to be."
+      },
+      {
+        "label": "Cancel any time",
+        "text": "Subscriptions renew until cancelled, and cancelling is done in the App Store."
+      }
+    ],
+    "lede": "<p>These Terms of Use (&quot;Terms&quot;) are an agreement between you and Anton Litmanskyi (&quot;we&quot;, &quot;us&quot;) governing your access to and use of Backtalk, the iOS app and this website. By using Backtalk, you agree to these Terms and our <a href=\"../privacy/\">Privacy Policy</a>.</p>"
+  }
+}

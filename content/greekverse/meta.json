@@ -1,0 +1,44 @@
+{
+  "app": "greekverse",
+  "name": "Greekverse",
+  "developer": "Anton Litmanskyi",
+  "contact": "anliviocorp@gmail.com",
+  "privacy": {
+    "title": "Privacy Policy",
+    "updated": "12 October 2026",
+    "summaries": [
+      {
+        "label": "Nothing collected",
+        "text": "Greekverse has no accounts, no analytics, no ads and no tracking. We receive nothing about you."
+      },
+      {
+        "label": "Works offline",
+        "text": "Every story, family tree and image ships inside the app. Reading never needs a server of ours."
+      },
+      {
+        "label": "Your iCloud, not ours",
+        "text": "If you use iCloud, favourites sync through your own private iCloud storage, which we cannot read."
+      }
+    ],
+    "lede": "<p>This Privacy Policy explains how Anton Litmanskyi (&quot;we&quot;, &quot;us&quot;) handles information in connection with Greekverse, the iOS app and this website. Please read it together with our <a href=\"../terms/\">Terms of Use</a>.</p>"
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "updated": "12 October 2026",
+    "summaries": [
+      {
+        "label": "Free to use",
+        "text": "Greekverse is free, with no purchases and no ads, for personal, non-commercial use."
+      },
+      {
+        "label": "Sourced, not infallible",
+        "text": "Every story cites ancient texts and references, but myths vary and mistakes can happen."
+      },
+      {
+        "label": "Art has its own licences",
+        "text": "Artwork is public domain or openly licensed, and credited in the app."
+      }
+    ],
+    "lede": "<p>These Terms of Use (&quot;Terms&quot;) are an agreement between you and Anton Litmanskyi (&quot;we&quot;, &quot;us&quot;) governing your access to and use of Greekverse, the iOS app and this website. By using Greekverse, you agree to these Terms and our <a href=\"../privacy/\">Privacy Policy</a>.</p>"
+  }
+}
