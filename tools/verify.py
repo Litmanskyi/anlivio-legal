@@ -46,6 +46,7 @@ from legaltext import (  # noqa: E402
 
 REQUIRED_APPS = ("atlume", "backtalk", "greekverse", "iaso", "oops", "rondo")
 REDIRECTS_DIR = ROOT / "redirects"
+PAGE_KINDS = {"is-index", "is-app", "is-doc", "is-notfound"}
 SITE_HOST = urlsplit(SITE).netloc
 
 failures: list[str] = []
@@ -75,10 +76,13 @@ class PageInfo(HTMLParser):
         self.local_refs: list[str] = []  # <link href> other than canonical
         self.resources: list[str] = []  # src, srcset, action ... : things a browser would fetch
         self.scripts = 0
+        self.srcs: list[str] = []  # <img src>: files that must exist in dist/
 
     def handle_starttag(self, tag: str, attrs: list) -> None:
         a = {k: (v or "") for k, v in attrs}
         self.tags.add(tag)
+        if "src" in a:
+            self.srcs.append(a["src"])
         if "id" in a:
             self.ids.add(a["id"])
         for cls in a.get("class", "").split():
@@ -174,6 +178,8 @@ def ensure_ready(force_build: bool) -> None:
         or not (DIST_DIR / "index.html").is_file()
         or not (REDIRECTS_DIR / "redirects.json").is_file()
     )
+    if force_build and not (ROOT / "assets" / "icons").is_dir():
+        run_script(ROOT / "tools" / "assets.py")
     if need_build:
         run_script(ROOT / "build.py")
 
@@ -208,7 +214,8 @@ def check_structure(apps: list[str]) -> None:
         if not (DIST_DIR / slug / "index.html").is_file():
             fail(group, f"dist/{slug}/index.html is missing")
 
-    for name in ("index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "assets/legal.css"):
+    for name in ("index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "assets/legal.css",
+                 "assets/anlivio-logo.png", "assets/favicon-32x32.png", "assets/apple-touch-icon.png"):
         if not (DIST_DIR / name).is_file():
             fail(group, f"dist/{name} is missing")
 
@@ -253,6 +260,14 @@ def check_structure(apps: list[str]) -> None:
                 fail(group, f"{url}: no <{tag}> landmark")
         if "skip-link" not in info.classes:
             fail(group, f"{url}: no skip link")
+        if not info.classes & PAGE_KINDS:
+            fail(group, f"{url}: <body> has no page-kind class ({', '.join(sorted(PAGE_KINDS))})")
+        if "nav" not in info.tags or "site-nav" not in info.classes or "footer-nav" not in info.classes:
+            fail(group, f"{url}: header or footer navigation is missing")
+        if url.count("/") == 3 and url.endswith(("/privacy/", "/terms/")):  # a document page
+            for needed in ("doc-switch", "crumbs", "appbar"):
+                if needed not in info.classes:
+                    fail(group, f"{url}: document page has no .{needed}")
 
 
 def check_links() -> None:
@@ -260,15 +275,16 @@ def check_links() -> None:
     for path in html_files():
         info = parse_page(path)
         page_url = url_of(path)
-        refs = [("a", h) for h in info.anchors] + [("link", h) for h in info.local_refs]
+        refs = ([("a", h) for h in info.anchors] + [("link", h) for h in info.local_refs]
+                + [("img", h) for h in info.srcs])
         for kind, href in refs:
             if href.startswith(("mailto:", "tel:")):
                 continue
             full = urljoin(SITE + page_url, href)
             parts = urlsplit(full)
             if parts.netloc != SITE_HOST:
-                if kind == "link":
-                    fail(group, f"{page_url}: <link href={href!r}> points outside the site")
+                if kind in ("link", "img"):
+                    fail(group, f"{page_url}: <{kind}> {href!r} points outside the site")
                 continue  # an outbound anchor, e.g. a policy of a third party: allowed
             target = dist_target(parts.path)
             if target is None:
@@ -391,6 +407,8 @@ def check_offline() -> None:
         ("@media print", "print styles"),
         ("@media (min-width", "responsive breakpoints"),
         (".skip-link", "skip link"),
+        ("prefers-reduced-motion", "reduced-motion rules"),
+        (":focus-visible", "visible focus style"),
     ):
         if needle not in css:
             fail(group, f"legal.css has no {why} ({needle})")

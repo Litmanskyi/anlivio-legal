@@ -11,7 +11,9 @@ redirects/. Output layout:
     dist/<app>/privacy/index.html      Privacy Policy
     dist/<app>/terms/index.html        Terms of Use
     dist/404.html  dist/CNAME  dist/.nojekyll  dist/robots.txt  dist/sitemap.xml
-    dist/assets/legal.css
+    dist/assets/                       legal.css, logo, favicons, icons/ (copied from assets/)
+
+Icons, logo and favicons come from tools/assets.py, which this script runs when assets/ lacks them.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import html
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -32,7 +35,8 @@ CONTENT_DIR = ROOT / "content"
 DIST_DIR = ROOT / "dist"
 REDIRECTS_DIR = ROOT / "redirects"
 TEMPLATE = ROOT / "templates" / "page.html"
-CSS = ROOT / "assets" / "legal.css"
+ASSETS_DIR = ROOT / "assets"
+ICONS_DIR = ASSETS_DIR / "icons"
 DOMAIN = "legal.anlivio.com"
 SITE_CONTACT = "anliviocorp@gmail.com"
 OLD_HOST = "{app}.anlivio.com"
@@ -65,7 +69,8 @@ def write(path: Path, text: str) -> None:
 
 
 def page(template: str, *, title: str, description: str, canonical: str, root: str, body: str,
-         crumbs: str = "", robots: str = "index,follow", main_class: str = "page-main") -> str:
+         page_kind: str, appbar: str = "", footer_nav: str = "", current_home: str = "",
+         robots: str = "index,follow", main_class: str = "page-main") -> str:
     return fill(
         template,
         {
@@ -75,17 +80,88 @@ def page(template: str, *, title: str, description: str, canonical: str, root: s
             "robots": robots,
             "root": root,
             "home": root or "./",
-            "crumbs": crumbs,
+            "page_kind": page_kind,
+            "appbar": appbar,
+            "footer_nav": footer_nav,
+            "current_home": current_home,
             "main_class": main_class,
-            "contact": SITE_CONTACT,
             "body": body,
         },
     )
 
 
-def crumb_nav(items: list[tuple[str, str]]) -> str:
-    links = ' <span aria-hidden="true">/</span> '.join(f'<a href="{href}">{esc(label)}</a>' for href, label in items)
-    return f'<nav class="crumbs" aria-label="Breadcrumb">{links}</nav>'
+# --- small building blocks -----------------------------------------------------------------------
+
+SVG_OPEN = ('<svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">')
+GLYPHS = {
+    "privacy": '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+    "terms": '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 16h5"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+}
+CURRENT = ' aria-current="page"'
+
+
+def glyph(name: str) -> str:
+    return f"{SVG_OPEN}{GLYPHS[name]}</svg>"
+
+
+def icon_file(slug: str) -> str | None:
+    """File name (in assets/icons/) of the app's icon, or None when the app has no icon file."""
+    for suffix in (".webp", ".png"):
+        if (ICONS_DIR / f"{slug}{suffix}").is_file():
+            return f"{slug}{suffix}"
+    return None
+
+
+def app_icon(app: dict, root: str) -> str:
+    """The app's icon image, or a generated monogram when there is no icon file. Size: CSS --icon."""
+    file = icon_file(app["slug"])
+    if file is None:
+        initial = esc((app["name"].strip() or "?")[0].upper())
+        return f'<span class="app-icon app-icon-mono" aria-hidden="true">{initial}</span>'
+    return f'<img class="app-icon" src="{root}assets/icons/{file}" alt="" decoding="async">'
+
+
+def crumb_nav(items: list[tuple[str | None, str]]) -> str:
+    """Breadcrumb trail; the item without a link is the current page."""
+    parts = []
+    for href, label in items:
+        if href is None:
+            parts.append(f'<li><span aria-current="page">{esc(label)}</span></li>')
+        else:
+            parts.append(f'<li><a href="{href}">{esc(label)}</a></li>')
+    return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{"".join(parts)}</ol></nav>'
+
+
+def appbar_html(crumbs: str, identity: str = "", switch: str = "", print_url: str = "") -> str:
+    row = f'<div class="appbar-row">{identity}{switch}</div>' if identity else ""
+    printed = f'<p class="print-url">{esc(print_url)}</p>' if print_url else ""
+    return f'<div class="appbar"><div class="appbar-inner">{crumbs}{row}{printed}</div></div>'
+
+
+def footer_nav_html(home: str, root: str, slug: str | None = None, current_doc: str | None = None,
+                    all_apps_current: bool = False) -> str:
+    """Footer links: All apps, the current app's two documents, the contact e-mail."""
+    items = [f'<li><a href="{home}"{CURRENT if all_apps_current else ""}>All apps</a></li>']
+    if slug:
+        for doc in DOCS:
+            mark = CURRENT if doc == current_doc else ""
+            items.append(f'<li><a href="{root}{slug}/{doc}/"{mark}>{DOC_TITLES[doc]}</a></li>')
+    items.append(f'<li><a href="mailto:{SITE_CONTACT}">{SITE_CONTACT}</a></li>')
+    return f'<ul>{"".join(items)}</ul>'
+
+
+def ensure_assets() -> None:
+    """Run tools/assets.py when the copied icons, logo or favicons are not there yet."""
+    needed = [ICONS_DIR, ASSETS_DIR / "anlivio-logo.png", ASSETS_DIR / "favicon-32x32.png",
+              ASSETS_DIR / "apple-touch-icon.png"]
+    if all(p.exists() for p in needed):
+        return
+    print("assets/ is incomplete: running tools/assets.py ...", flush=True)
+    result = subprocess.run([sys.executable, str(ROOT / "tools" / "assets.py")], cwd=str(ROOT))
+    if result.returncode != 0:
+        raise SystemExit(f"tools/assets.py failed with exit code {result.returncode}")
 
 
 def build_site(apps: list[dict], template: str) -> list[str]:
@@ -97,61 +173,80 @@ def build_site(apps: list[dict], template: str) -> list[str]:
     for app in apps:
         s = app["slug"]
         items.append(
-            f'<li><a class="app-name" href="{s}/">{esc(app["name"])}</a>'
-            f'<span class="app-docs"><a href="{s}/privacy/">Privacy Policy</a>'
-            f'<a href="{s}/terms/">Terms of Use</a></span></li>'
+            f'<li class="app-card"><div class="app-card-head">{app_icon(app, "")}'
+            f'<h2><a href="{s}/">{esc(app["name"])}</a></h2></div>'
+            f'<div class="app-card-docs"><a class="doc-chip" href="{s}/privacy/">{glyph("privacy")}Privacy Policy</a>'
+            f'<a class="doc-chip" href="{s}/terms/">{glyph("terms")}Terms of Use</a></div></li>'
         )
     body = (
-        '<div class="page">\n<h1>Legal documents</h1>\n'
-        "<p>Privacy Policy and Terms of Use of the apps made by Anlivio. Choose an app.</p>\n"
-        f'<ul class="app-list">\n{chr(10).join(items)}\n</ul>\n</div>'
+        '<div class="page">\n<div class="hero">\n'
+        '<p class="hero-badge"><span class="hero-dot" aria-hidden="true"></span>Anlivio Legal</p>\n'
+        '<h1>Legal <span class="grad-text">documents</span></h1>\n'
+        '<p class="hero-lede">Privacy Policy and Terms of Use of the apps made by Anlivio. Choose an app.</p>\n'
+        f'</div>\n<ul class="app-grid">\n{chr(10).join(items)}\n</ul>\n</div>'
     )
     write(DIST_DIR / "index.html", page(
         template, title="Anlivio Legal | Privacy Policy and Terms of Use",
         description="Privacy Policy and Terms of Use of the Anlivio apps.",
-        canonical=f"{SITE}/", root="", body=body))
+        canonical=f"{SITE}/", root="", body=body, page_kind="is-index", current_home=CURRENT,
+        footer_nav=footer_nav_html("./", "", all_apps_current=True)))
 
     for app in apps:
         s, name = app["slug"], app["name"]
 
         # app page
         urls.append(f"/{s}/")
-        rows = "".join(
-            f'<li><a href="{doc}/">{DOC_TITLES[doc]}</a>'
-            f'<span class="doc-date">Last modified: {esc(app[doc]["updated"])}</span></li>'
+        cards = "".join(
+            f'<li><a class="doc-card" href="{doc}/"><span class="doc-glyph">{glyph(doc)}</span>'
+            f'<span class="doc-card-text"><span class="doc-card-title">{DOC_TITLES[doc]}</span>'
+            f'<span class="doc-card-date">Last modified: {esc(app[doc]["updated"])}</span></span>'
+            f'<span class="doc-arrow">{glyph("arrow")}</span></a></li>'
             for doc in DOCS
         )
         body = (
-            f'<div class="page">\n<h1>{esc(name)}</h1>\n'
-            f"<p>Legal documents for {esc(name)}, an app by {esc(app['developer'])}.</p>\n"
-            f'<ul class="doc-list">{rows}</ul>\n</div>'
+            f'<div class="page">\n<div class="app-hero">{app_icon(app, "../")}<div class="app-hero-text">'
+            f'<h1>{esc(name)}</h1>\n'
+            f"<p>Legal documents for {esc(name)}, an app by {esc(app['developer'])}.</p></div></div>\n"
+            f'<ul class="doc-cards">{cards}</ul>\n</div>'
         )
         write(DIST_DIR / s / "index.html", page(
             template, title=f"{name} | Anlivio Legal",
             description=f"Privacy Policy and Terms of Use of {name}.",
-            canonical=f"{SITE}/{s}/", root="../", body=body,
-            crumbs=crumb_nav([("../", "All apps"), ("./", name)])))
+            canonical=f"{SITE}/{s}/", root="../", body=body, page_kind="is-app",
+            appbar=appbar_html(crumb_nav([("../", "All apps"), (None, name)])),
+            footer_nav=footer_nav_html("../", "../", slug=s)))
 
-        # documents
+        # documents: <main> holds exactly the fragment
         for doc in DOCS:
-            other = "terms" if doc == "privacy" else "privacy"
             urls.append(f"/{s}/{doc}/")
+            identity = (
+                f'<a class="appbar-id" href="../">{app_icon(app, "../../")}'
+                f'<span class="appbar-name"><strong>{esc(name)}</strong>'
+                f'<small>by {esc(app["developer"])}</small></span></a>'
+            )
+            switch = '<nav class="doc-switch" aria-label="Documents">' + "".join(
+                f'<a href="../{d}/"{CURRENT if d == doc else ""}>{DOC_TITLES[d]}</a>' for d in DOCS
+            ) + "</nav>"
             write(DIST_DIR / s / doc / "index.html", page(
                 template, title=f"{DOC_TITLES[doc]} | {name} | Anlivio Legal",
                 description=f"{DOC_TITLES[doc]} of {name}, an app by {app['developer']}. Last modified {app[doc]['updated']}.",
                 canonical=f"{SITE}/{s}/{doc}/", root="../../", body=app["html"][doc].strip(),
-                main_class="doc",
-                crumbs=crumb_nav([("../../", "All apps"), ("../", name), (f"../{other}/", DOC_TITLES[other])])))
+                main_class="doc", page_kind="is-doc",
+                appbar=appbar_html(
+                    crumb_nav([("../../", "All apps"), ("../", name), (None, DOC_TITLES[doc])]),
+                    identity, switch, f"{SITE}/{s}/{doc}/"),
+                footer_nav=footer_nav_html("../../", "../../", slug=s, current_doc=doc)))
 
     # 404 (served for any unknown URL, so every link here is root-absolute)
     body = (
-        '<div class="page">\n<h1>Page not found</h1>\n'
+        '<div class="page notfound">\n<p class="nf-code" aria-hidden="true">404</p>\n<h1>Page not found</h1>\n'
         "<p>This page does not exist. Find the document you are looking for in the "
-        '<a href="/">list of apps</a>.</p>\n</div>'
+        '<a href="/">list of apps</a>.</p>\n<p><a class="btn" href="/">All apps</a></p>\n</div>'
     )
     write(DIST_DIR / "404.html", page(
         template, title="Page not found | Anlivio Legal", description="Page not found.",
-        canonical=f"{SITE}/404.html", root="/", body=body, robots="noindex"))
+        canonical=f"{SITE}/404.html", root="/", body=body, robots="noindex", page_kind="is-notfound",
+        footer_nav=footer_nav_html("/", "/")))
     return urls
 
 
@@ -163,8 +258,8 @@ def write_static(urls: list[str]) -> None:
     write(DIST_DIR / "sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{entries}</urlset>\n')
-    (DIST_DIR / "assets").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(CSS, DIST_DIR / "assets" / "legal.css")
+    # the stylesheet, logo, favicons and icons
+    shutil.copytree(ASSETS_DIR, DIST_DIR / "assets", dirs_exist_ok=True)
 
 
 # --- redirect artifacts: generated, never applied -------------------------------------------------
@@ -258,6 +353,7 @@ def write_redirects(apps: list[dict]) -> None:
 
 
 def main() -> int:
+    ensure_assets()
     apps = load_apps()
     template = TEMPLATE.read_text(encoding="utf-8")
     if DIST_DIR.exists():

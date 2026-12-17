@@ -27,8 +27,11 @@ content/<app>/meta.json        app name, developer, contact, "last updated" date
 content/<app>/privacy.sha256   fingerprint of the legal text (see "Parity" below)
 content/<app>/terms.sha256
 templates/page.html            the one shared page template
-assets/legal.css               the one shared stylesheet (responsive, light/dark, print)
-build.py                       content/ + template + css -> dist/ (stdlib only); also writes redirects/
+assets/legal.css               the one shared stylesheet (one Anlivio look for every app; responsive, light/dark, print)
+assets/icons/, anlivio-logo.png, favicon-32x32.png, apple-touch-icon.png
+                               copied by tools/assets.py from the Pantheon checkout (committed)
+tools/assets.py                copies those files; set PANTHEON_BACKEND, default: pantheon_backend next to this repo
+build.py                       content/ + template + assets -> dist/ (stdlib only); also writes redirects/
 tools/verify.py                every check (stdlib only)
 tools/migrate.py               ONE-TIME migration from the apps' React pages (needs Node); already done
 tools/migrate/                 the Node part of that migration (own package.json; not needed to build)
@@ -47,7 +50,10 @@ python3 -m http.server 8000 --directory dist
 # open http://localhost:8000/
 ```
 
-Needs only Python 3.9 or newer.
+Needs only Python 3.9 or newer. `build.py` runs `tools/assets.py` itself when `assets/icons/` is missing.
+
+All apps share one design (system fonts, indigo accent, light and dark, print). Only the app name and
+icon change; an app without an icon file in `assets/icons/` gets a generated monogram.
 
 ## Verify
 
