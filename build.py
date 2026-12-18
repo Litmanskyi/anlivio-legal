@@ -18,12 +18,14 @@ Icons, logo and favicons come from tools/assets.py, which this script runs when 
 
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import re
 import shutil
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -49,6 +51,20 @@ def esc(text: str) -> str:
 def fill(template: str, values: dict[str, str]) -> str:
     """Replace {{key}} placeholders in a single pass (so inserted text is never re-scanned)."""
     return re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], template)
+
+
+@lru_cache(maxsize=None)
+def _digest(rel: str) -> str:
+    """First 8 hex characters of the sha256 of assets/<rel>."""
+    source = ASSETS_DIR / rel
+    if not source.is_file():
+        raise SystemExit(f"missing file: assets/{rel} (run tools/assets.py)")
+    return hashlib.sha256(source.read_bytes()).hexdigest()[:8]
+
+
+def url(rel: str, root: str) -> str:
+    """URL of assets/<rel> relative to the site root, with its ?v= digest."""
+    return f"{root}assets/{rel}?v={_digest(rel)}"
 
 
 def load_apps() -> list[dict]:
@@ -79,6 +95,10 @@ def page(template: str, *, title: str, description: str, canonical: str, root: s
             "canonical": esc(canonical),
             "robots": robots,
             "root": root,
+            "css_url": url("legal.css", root),
+            "favicon_url": url("favicon-32x32.png", root),
+            "touch_icon_url": url("apple-touch-icon.png", root),
+            "logo_url": url("anlivio-logo.png", root),
             "home": root or "./",
             "page_kind": page_kind,
             "appbar": appbar,
@@ -120,7 +140,7 @@ def app_icon(app: dict, root: str) -> str:
     if file is None:
         initial = esc((app["name"].strip() or "?")[0].upper())
         return f'<span class="app-icon app-icon-mono" aria-hidden="true">{initial}</span>'
-    return f'<img class="app-icon" src="{root}assets/icons/{file}" alt="" decoding="async">'
+    return f'<img class="app-icon" src="{url(f"icons/{file}", root)}" alt="" decoding="async">'
 
 
 def crumb_nav(items: list[tuple[str | None, str]]) -> str:

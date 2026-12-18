@@ -20,6 +20,7 @@ build.py, so each group works on a fresh checkout. Exit code 0 = all checks pass
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -290,6 +291,10 @@ def check_links() -> None:
             if target is None:
                 fail(group, f"{page_url}: link {href!r} does not resolve inside dist/")
                 continue
+            if kind in ("link", "img") and parts.path.startswith("/assets/"):
+                want = "v=" + hashlib.sha256(target.read_bytes()).hexdigest()[:8]
+                if parts.query != want:
+                    fail(group, f"{page_url}: <{kind}> {href!r} must carry ?{want} (first 8 hex of its sha256)")
             if parts.fragment and target.suffix == ".html":
                 if parts.fragment not in parse_page(target).ids:
                     fail(group, f"{page_url}: link {href!r} points at a missing anchor")
